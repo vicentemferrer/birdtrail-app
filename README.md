@@ -1,59 +1,140 @@
+# Birdtrail App
+
+Mobile geospatial application built with React Native and Expo for exploring and visualizing bird sightings across Chiloé Island in southern Chile.
+
+🎥 **Demo Video:** [Watch on YouTube](https://youtu.be/ZfIj-hty5oQ)
+
+---
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Key Features](#key-features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Prerequisites](#prerequisites)
+- [Installation & Setup](#installation--setup)
+- [Available Scripts](#available-scripts)
+- [License & Author](#license--author)
+
+---
+
 ## Overview
 
-**Birdtrail App** is a mobile mapping application built to visualize bird sightings in southern Chile, specifically on Chiloé Island. As a software engineer focused on geospatial applications and mobile development, my goal with this project was to deepen my understanding of GIS mapping technologies and learn to build efficient, interactive maps that serve real data to users.
+**Birdtrail App** displays georeferenced bird observation markers on an interactive map, complete with custom avian icons, interactive callouts (species, date, observer, and observation details), marker clustering to prevent visual clutter, species filters, and subregion switching across Chiloé Island. Observation data is fetched dynamically from the eBird API when configured, with automatic fallback to bundled sample data for offline/local testing.
 
-The app displays bird observation markers on a map using custom icons and includes interactive callouts that reveal key data for each sighting (species, date, observer, etc.). Users can filter the data by species and select geographic regions to load specific datasets. Marker clustering is implemented to optimize performance and reduce visual clutter. The app connects to a public API to serve region-based data dynamically.
+---
 
-I created this app to expand my experience with mobile geospatial software and to learn how to manage map data visually and programmatically while providing a meaningful user experience.
+## Key Features
 
-[Software Demo Video](https://youtu.be/ZfIj-hty5oQ)
+- **Interactive Geospatial Map:** Powered by `react-native-maps` (Google Maps SDK) with custom markers (`CustomMarker.tsx`) and a custom cross-platform callout system (`Callout.tsx`, `CalloutProvider.tsx`).
+- **Marker Clustering:** Groups nearby sightings dynamically via `lib/clustering.ts`, `useClustering.ts`, `ClusterMarker.tsx`, and `ClusterModal.tsx` to keep map rendering responsive.
+- **Chiloé Subregion Selector:** Switch datasets across 10 Chiloé communes (`Ancud`, `Castro`, `Chonchi`, `Curaco de Vélez`, `Dalcahue`, `Puqueldón`, `Queilén`, `Quellón`, `Quemchi`, `Quinchao`) mapped to eBird subregion codes (`CL-LL-*`).
+- **Species Filtering:** Filter visible sightings by species via `Filters.tsx` and `FiltersProvider.tsx`.
+- **Dynamic API with Local Fallback:** Reads `EXPO_PUBLIC_API_ENDPOINT` and `EXPO_PUBLIC_API_KEY` (`x-ebirdapitoken`) in `hooks/useBirds.ts`, falling back to `data/apiData.sample.json` when environment variables are omitted.
 
-## Development Environment
+---
 
-- **Tools:** _Node.js_ (for running the development server), _npm_ (package manager), the _Expo CLI_ (to build and run the app), and _Visual Studio Code_ as editor. _Android SDK_ with _Android Emulator_ and a physical device with _Expo Go_ app are used to test the app on Android.
+## Tech Stack
 
-  ![Node.js](https://img.shields.io/badge/-Node.js-339933?logo=node.js&logoColor=white&style=flat)
-  ![NPM](https://img.shields.io/badge/-npm-CB3837?logo=npm&logoColor=white&style=flat)
-  ![Visual Studio Code](https://img.shields.io/badge/-VS%20Code-007ACC?logo=visualstudiocode&logoColor=white&style=flat)
-  ![Android SDK](https://img.shields.io/badge/-Android%20SDK-3DDC84?logo=android&logoColor=white&style=flat)
-  ![Android Emulator](https://img.shields.io/badge/-Android%20Emulator-3DDC84?logo=android&logoColor=white&style=flat)
-  ![Expo Go](https://img.shields.io/badge/-Expo%20Go-faebd7?logo=expo&logoColor=black&style=flat)
+| Layer | Technology |
+| :--- | :--- |
+| **Framework** | Expo (`~53.0.17`), React Native (`0.79.5`), React (`19.0.0`) |
+| **Language** | TypeScript (`~5.8.3`) |
+| **Navigation** | Expo Router (`~5.1.3`) |
+| **Mapping & Visualization** | `react-native-maps` (`1.20.1`), `react-native-webview` (`13.13.5`) |
+| **State Management** | React Context API & Custom Hooks |
+| **UI & Assets** | `@expo/vector-icons`, `expo-font`, `expo-image`, `expo-splash-screen` |
 
-- **Language and Framework:** The project is written in _TypeScript_ using _React Native_. We used _Expo SDK 53_, which provides the native modules and development environment for building the app.
+---
 
-  ![TypeScript](https://img.shields.io/badge/-TypeScript-3178C6?logo=typescript&logoColor=white&style=flat)
-  ![React Native](https://img.shields.io/badge/-React%20Native-61DAFB?logo=react&logoColor=black&style=flat)
-  ![Expo](https://img.shields.io/badge/-Expo-000020?logo=expo&logoColor=white&style=flat)
+## Project Structure
 
-- **Libraries:** The app uses _React Hooks_ and _Context API_ for state management and modular logic.
-  Mapping is handled with `react-native-maps` using Google' _Maps SDK_, with custom markers and a custom callout system for consistent cross-platform behavior.
+```text
+birdtrail-app/
+├── app/
+│   ├── _layout.tsx                 # Root layout & navigation setup
+│   └── index.tsx                   # Main map screen
+├── components/
+│   ├── core/                       # Core UI primitives
+│   ├── Button.tsx
+│   ├── Callout.tsx                 # Custom sighting callout card
+│   ├── ClusterMarker.tsx           # Clustered marker badge
+│   ├── ClusterModal.tsx            # Modal listing observations in a cluster
+│   ├── ClusterModalContainer.tsx
+│   ├── CustomMarker.tsx
+│   ├── Filters.tsx                 # Species filter controls
+│   ├── Icon.tsx
+│   ├── Map.tsx                     # Map wrapper & marker orchestration
+│   └── SubregionSelector.tsx       # Chiloé commune selector
+├── contexts/
+│   ├── CalloutProvider.tsx
+│   ├── FiltersProvider.tsx
+│   └── context.ts
+├── data/
+│   ├── apiData.sample.json         # Sample sighting dataset fallback
+│   └── birds.json                  # Local species metadata
+├── hooks/
+│   ├── useBirds.ts                 # eBird API fetch & local fallback
+│   ├── useClustering.ts
+│   ├── useFilters.ts
+│   ├── useMarkerData.ts
+│   └── useModal.ts
+├── lib/
+│   ├── clustering.ts               # Spatial marker clustering logic
+│   ├── constants.ts                # Theme colors & Chiloé subregion codes
+│   ├── helpers.ts
+│   └── types.ts
+├── assets/                         # Fonts, icons, and images
+├── app.json                        # Expo & Maps SDK configuration
+└── package.json
+```
 
-  ![Maps SDK](https://img.shields.io/badge/-Maps%20SDK-4285F4?logo=googlemaps&logoColor=white&style=flat)
+---
 
-## Useful Websites
+## Prerequisites
 
-- [Geograma Blog](https://www.geograma.com/blog/que-es-gis/) – Introductory overview of Geographic Information Systems (GIS), their components, and real-world applications.
+- **Node.js** and **npm**
+- **Expo Go** on a physical device, or **Android Studio** (Android Emulator) / **Xcode** (iOS Simulator)
+- *(Optional)* An **eBird API key** for live regional bird observation data
 
-- [MappingGIS - JSON and GeoJSON](https://mappinggis.com/2018/03/json-y-geojson-en-el-mundo-gis/) – Explanation of JSON and GeoJSON formats in the GIS context, including structure and use cases.
+---
 
-- [Esri Spain - What is GIS](https://www.esri.es/es-es/descubre-los-gis/qu-es-sig/que-es-sig) – Summary of what a GIS system is, how it works, and its relevance in modern geospatial analysis.
+## Installation & Setup
 
-- [Expo MapView Docs](https://docs.expo.dev/versions/latest/sdk/map-view/) – Official documentation for the `MapView` component in Expo SDK, including setup, usage, and props.
+1. **Clone the repository and install dependencies:**
+   ```bash
+   git clone https://github.com/vicentemferrer/birdtrail-app.git
+   cd birdtrail-app
+   npm install
+   ```
 
-- [react-native-maps GitHub](https://github.com/react-native-maps/react-native-maps) – Repository for the main mapping library used in React Native apps, with installation, examples, and community contributions.
+2. **Configure environment variables (optional):**
+   Create a `.env` file if you want live eBird API observations instead of the bundled sample dataset:
+   ```env
+   EXPO_PUBLIC_API_ENDPOINT=https://api.ebird.org/v2/data/obs/{SUBREGION}/recent
+   EXPO_PUBLIC_API_KEY=your_ebird_api_key
+   ```
 
-## Future Work
+3. **Start the development server:**
+   ```bash
+   npx expo start
+   ```
 
-- **Handle Out-of-Boundary Cases:** Improve user experience by detecting when the selected region has no data or falls outside valid boundaries, and displaying a clear message or fallback state.
+---
 
-- **New Sighting Submission Form:** Add a form that allows users to submit their own bird sightings directly from the app, including species, date, location, and optional image upload.
+## Available Scripts
 
-- **Hybrid Data Handling Model:** Combine local and remote data strategies to allow offline access to previously fetched data and improve performance in low-connectivity areas.
+| Command | Description |
+| :--- | :--- |
+| `npm start` | Starts the Expo development server |
+| `npm run android` | Launches the app on an Android emulator or device |
+| `npm run ios` | Launches the app on an iOS simulator or device |
+| `npm run web` | Launches the web build via Expo |
+| `npm run lint` | Runs `expo lint` |
 
-- **Advanced Filtering Options**: Expand the current filtering system to support filters by date range, observer, and geographic zone, giving users more control over what data is displayed.
+---
 
-- **Sighting Detail View**: Create a dedicated screen to show detailed information about a selected sighting, including species facts, photo gallery, and metadata.
+## License & Author
 
-- **UI/UX Improvements**: Refine the visual design for better accessibility and responsiveness across devices, and implement animations or transitions to enhance usability.
-
-- **Codebase Cleanup and Optimization**: Review and refactor code to improve modularity, reduce redundancy, and follow best practices for performance and maintainability.
+Developed by **Vicente Ferrer** ([@vicentemferrer](https://github.com/vicentemferrer)).
